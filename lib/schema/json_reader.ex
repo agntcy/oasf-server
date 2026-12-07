@@ -554,13 +554,11 @@ defmodule Schema.JsonReader do
     |> Enum.uniq_by(fn ext -> ext[:path] end)
   end
 
+  # An extensions path is relative to the schema directory, or absolute. It is
+  # never resolved against the working directory, where a directory of the same
+  # name would otherwise shadow the schema's own extensions.
   defp find_extensions(home, path, list) do
-    path =
-      if File.dir?(path) do
-        path
-      else
-        Path.join(home, path) |> Path.absname()
-      end
+    path = Path.expand(path, home)
 
     if File.dir?(path) do
       find_extensions(path, list)
