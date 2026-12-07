@@ -67,8 +67,8 @@ if the change was already implemented but not yet released.
 - Add an entry for user-visible changes under `Unreleased` in
   [CHANGELOG.md](./CHANGELOG.md).
 - Use a [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)
-  title with one of the scopes `server`, `helm`, `ci`, `api` or `deps`, for
-  example `fix(server): resolve validation issue`.
+  title, for example `fix: resolve validation issue`. A scope is optional; if
+  you give one, it must be `helm`, `ci`, `api` or `deps`.
 
 The server follows semantic versioning, so we may reserve breaking changes until
 the next major version release.
