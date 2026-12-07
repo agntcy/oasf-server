@@ -13,7 +13,7 @@
 # limitations under the License.
 
 ARG elixir_image=elixir:1.19-alpine@sha256:1497af89cdb3f3921936f114d7451aeb7431437de380f89f821438646589d93b
-ARG runtime_image=alpine:3.23.8@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2
+ARG runtime_image=alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
 
 FROM ${elixir_image} AS builder
 
