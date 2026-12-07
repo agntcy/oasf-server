@@ -33,24 +33,23 @@ defmodule Schema.SchemaIntegrityTest do
     Schema.Utils.base_classes() |> Enum.map(&Atom.to_string/1) |> MapSet.new()
   end
 
-  # DFS cycle detection: returns true if item_name leads back to itself
-  defp has_cycle?(item_name, items, visiting \\ MapSet.new()) do
-    if MapSet.member?(visiting, item_name) do
+  # DFS cycle detection: returns true if item_key leads back to itself. Parents
+  # are found with Schema.Utils.find_parent/3, as the schema loader finds them.
+  defp has_cycle?(item_key, items, visiting \\ MapSet.new()) do
+    if MapSet.member?(visiting, item_key) do
       true
     else
-      key = String.to_atom(item_name)
-
-      case Map.get(items, key) do
+      case Map.get(items, item_key) do
         nil ->
           false
 
         item ->
-          case item[:extends] do
-            nil ->
+          case Schema.Utils.find_parent(items, item[:extends], item[:extension]) do
+            {_parent_key, nil} ->
               false
 
-            parent_name ->
-              has_cycle?(parent_name, items, MapSet.put(visiting, item_name))
+            {parent_key, _parent} ->
+              has_cycle?(parent_key, items, MapSet.put(visiting, item_key))
           end
       end
     end
@@ -105,10 +104,10 @@ defmodule Schema.SchemaIntegrityTest do
                 false
 
               parent_name ->
-                parent_key = String.to_atom(parent_name)
+                {_parent_key, parent} =
+                  Schema.Utils.find_parent(items, parent_name, item[:extension])
 
-                not Map.has_key?(items, parent_key) and
-                  not MapSet.member?(base_names, parent_name)
+                parent == nil and not MapSet.member?(base_names, parent_name)
             end
           end)
 
@@ -127,8 +126,10 @@ defmodule Schema.SchemaIntegrityTest do
               false
 
             parent_name ->
-              parent_key = String.to_atom(parent_name)
-              not Map.has_key?(objects, parent_key)
+              {_parent_key, parent} =
+                Schema.Utils.find_parent(objects, parent_name, item[:extension])
+
+              parent == nil
           end
         end)
 
@@ -155,7 +156,7 @@ defmodule Schema.SchemaIntegrityTest do
                 false
 
               _parent ->
-                has_cycle?(Atom.to_string(key), items)
+                has_cycle?(key, items)
             end
           end)
 
