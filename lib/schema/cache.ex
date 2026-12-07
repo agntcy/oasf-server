@@ -548,36 +548,16 @@ defmodule Schema.Cache do
     end
   end
 
-  # Key is a schema name: from the loaded schema, a literal whitelist, or a
-  # name that already resolved to a schema entity. Request-supplied names go
-  # through Utils.to_existing_uid/1 instead, which never creates atoms.
-  # sobelow_skip ["DOS.StringToAtom"]
+  # Walks up the extends chain to the nearest category. The parent is found the
+  # same way as everywhere else, through Utils.find_parent/3, so an extension
+  # class may name a sibling category from its own extension by its bare name.
   defp find_category_class(class, classes) do
-    # If this class itself is a category, return it
     if Map.get(class, :category) == true do
       class
     else
-      # Otherwise, check the immediate parent first
-      case class[:extends] do
-        nil ->
-          nil
-
-        extends ->
-          parent_key = String.to_atom(extends)
-
-          case classes[parent_key] do
-            nil ->
-              nil
-
-            parent ->
-              # If the immediate parent is a category, return it
-              # Otherwise, continue traversing up
-              if Map.get(parent, :category) == true do
-                parent
-              else
-                find_category_class(parent, classes)
-              end
-          end
+      case Utils.find_parent(classes, class[:extends], class[:extension]) do
+        {_parent_key, nil} -> nil
+        {_parent_key, parent} -> find_category_class(parent, classes)
       end
     end
   end
