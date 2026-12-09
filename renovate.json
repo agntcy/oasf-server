@@ -79,6 +79,17 @@
       ]
     },
     {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["alpine"],
+      "matchFileNames": ["Dockerfile"],
+      "allowedVersions": "<3.24",
+      "description": [
+        "Keep the runtime image on Alpine 3.23 while the server runs on OTP 28. On Alpine 3.24 (musl 1.2.6),",
+        "OTP before 29.1.3 aborts at startup on AVX-512/AMX CPUs with 'Failed to set alternate signal stack'",
+        "(erlang/otp#11376). Drop this rule once the builder image ships OTP 29.1.3 or later."
+      ]
+    },
+    {
       "matchManagers": ["mix"],
       "addLabels": ["elixir"],
       "description": ["Add elixir label to PRs which bump Hex dependencies."]
