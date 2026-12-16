@@ -68,7 +68,7 @@ defmodule Schema.MixProject do
       {:phoenix_swagger, "~> 0.8.5"},
       {:logger_file_backend, "~> 0.1.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
-      {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
+      {:sobelow, "~> 0.19", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.4", only: [:dev, :test]},
       {:excoveralls, "~> 0.18", only: :test}
     ]
