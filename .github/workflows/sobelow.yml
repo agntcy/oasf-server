@@ -64,7 +64,7 @@ jobs:
         run: python3 -c "import json,sys; json.load(open('sobelow.sarif'))"
 
       - name: Upload to code scanning
-        uses: github/codeql-action/upload-sarif@cdf488f595d80d6e07e03d4674febd5ab45fa938 # v4.37.9
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           sarif_file: sobelow.sarif
           category: sobelow
