@@ -221,6 +221,130 @@ defmodule Schema.ValidatorTest do
     end
   end
 
+  # ---------------------------------------------------------------------------
+  # Descriptor: embedded and linked payloads (agntcy/oasf#568)
+  # ---------------------------------------------------------------------------
+
+  describe "validate descriptor — embedded and linked payloads" do
+    @descriptor_base %{
+      "media_type" => "application/agent-skills+gzip",
+      "digest" => "sha256:9f2c3f1a52c3e4ae6e5c3ea08a1b8dc6f3d0bd7b2c4b4f2e4d3c2b1a09f8e7d6",
+      "size" => 183_500_800
+    }
+
+    defp descriptor_constraint_errors(descriptor) do
+      descriptor
+      |> Schema.Validator.validate([name: "descriptor"], :object)
+      |> errors()
+      |> Enum.filter(&(&1[:error] == "constraint_failed"))
+    end
+
+    defp link_only_allowed? do
+      constraints = get_in(Schema.object(:descriptor), [:constraints]) || %{}
+      constraints[:just_one] == nil
+    end
+
+    test "embedded payload (data) has no constraint errors" do
+      assert descriptor_constraint_errors(Map.put(@descriptor_base, "data", "SGVsbG8=")) == []
+    end
+
+    test "embedded and linked payload (urls + data) has no constraint errors" do
+      descriptor =
+        @descriptor_base
+        |> Map.put("data", "SGVsbG8=")
+        |> Map.put("urls", ["https://example.com/skill.tar.gz"])
+
+      assert descriptor_constraint_errors(descriptor) == []
+    end
+
+    test "link-only payload (urls) follows the schema's constraints" do
+      descriptor =
+        Map.put(@descriptor_base, "urls", [
+          "https://ghcr.io/v2/acme/skills/my-skill/manifests/sha256:4b1e0c7d9a8f6e5d4c3b2a1908f7e6d5c4b3a29180f7e6d5c4b3a2918f7e6d5c"
+        ])
+
+      if link_only_allowed?() do
+        assert descriptor_constraint_errors(descriptor) == []
+      else
+        assert [%{constraint: %{just_one: _}}] = descriptor_constraint_errors(descriptor)
+      end
+    end
+
+    test "a payload that is neither embedded nor linked fails at_least_one" do
+      assert Enum.any?(
+               descriptor_constraint_errors(@descriptor_base),
+               &Map.has_key?(&1[:constraint], :at_least_one)
+             )
+    end
+  end
+
+  # ---------------------------------------------------------------------------
+  # Module payloads live in module.artifact; module.data only indexes them
+  # ---------------------------------------------------------------------------
+
+  describe "validate module — payload in artifact, not in data" do
+    @a2a_card_descriptor %{
+      "media_type" => "application/a2a-agent-card+json",
+      "digest" => "sha256:2747cebe164471aef37e53a53c2010b850a88da3251f7c3a634ce06ab7bb4e6e",
+      "size" => 1041,
+      "urls" => ["https://agent.example.com/.well-known/agent-card.json"]
+    }
+
+    defp module_requires_artifact?(module_name) do
+      module = Schema.class(:module, module_name) || %{}
+      get_in(module, [:attributes, :artifact, :requirement]) == "required"
+    end
+
+    defp card_data_defined? do
+      (Schema.object(:a2a_data) || %{})
+      |> Map.get(:attributes, [])
+      |> Enum.any?(fn {name, _attribute} -> name == :card_data end)
+    end
+
+    defp a2a_module(data, artifact) do
+      %{"name" => "integration/a2a", "data" => data}
+      |> then(fn m -> if artifact, do: Map.put(m, "artifact", artifact), else: m end)
+    end
+
+    defp error_paths(result, error) do
+      errors(result) |> Enum.filter(&(&1[:error] == error)) |> Enum.map(& &1[:attribute_path])
+    end
+
+    test "an A2A module with its card in artifact and only indexing data validates" do
+      result = validate(a2a_module(%{"card_schema_version" => "v1.0.0"}, @a2a_card_descriptor), :module)
+      missing = error_paths(result, "attribute_required_missing")
+
+      if card_data_defined?() do
+        # Up to 1.1.0 the card is also required inside module data.
+        assert missing -- ["data.card_data"] == []
+      else
+        assert missing == []
+        assert error_paths(result, "attribute_unknown") == []
+      end
+    end
+
+    test "an A2A module without an artifact fails when the schema requires one" do
+      result = validate(a2a_module(%{"card_schema_version" => "v1.0.0"}, nil), :module)
+
+      if module_requires_artifact?(:a2a) do
+        assert "artifact" in error_paths(result, "attribute_required_missing")
+      else
+        refute "artifact" in error_paths(result, "attribute_required_missing")
+      end
+    end
+
+    test "an A2A card in module data is rejected once card_data is removed" do
+      data = %{"card_schema_version" => "v1.0.0", "card_data" => %{"name" => "agent"}}
+      result = validate(a2a_module(data, @a2a_card_descriptor), :module)
+
+      if card_data_defined?() do
+        refute "data.card_data" in error_paths(result, "attribute_unknown")
+      else
+        assert "data.card_data" in error_paths(result, "attribute_unknown")
+      end
+    end
+  end
+
   describe "validate object — errors" do
     test "unknown object name returns name_unknown error" do
       result =
