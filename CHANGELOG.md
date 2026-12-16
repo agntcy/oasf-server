@@ -21,6 +21,7 @@ Releases up to `v1.x` shipped the server bundled with a schema from [agntcy/oasf
 - Generated `record` samples no longer repeat a locator type, which the validator rejects ([#8](https://github.com/agntcy/oasf-server/pull/8)).
 - The Validate button on object and class pages opens the Swagger UI (`/doc`, or `/<version>/doc` on a versioned page) instead of the removed `/doc/index.html` ([#9](https://github.com/agntcy/oasf-server/pull/9)).
 - `/api/version` and `/api/versions` report the public URL without its scheme's default port, and no longer with port `8000` when the image listens on `8080` ([#10](https://github.com/agntcy/oasf-server/pull/10)).
+- An extension class that extends a category from its own extension by its bare name, such as `"extends": "example_verticals"`, gets that category and a uid computed from it, instead of no category and a uid in category `0` ([#32](https://github.com/agntcy/oasf-server/pull/32)).
 
 ### Security
 
