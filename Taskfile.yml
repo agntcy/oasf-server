@@ -26,7 +26,7 @@ vars:
   ## Dependency config
   BIN_DIR: '{{ .ROOT_DIR }}/bin'
   # renovate: datasource=github-releases depName=helm/helm extractVersion=^v(?<version>.+)$
-  HELM_VERSION: '3.16.3'
+  HELM_VERSION: '3.22.2'
   HELM_BIN: '{{ .BIN_DIR }}/helm-{{.HELM_VERSION}}'
   # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
   KUBECTL_VERSION: '1.35.8'
@@ -238,7 +238,7 @@ tasks:
       - which docker
     vars:
       # renovate: datasource=docker depName=helmunittest/helm-unittest
-      HELM_UNITTEST_IMAGE: 'helmunittest/helm-unittest:3.19.0-1.0.3@sha256:4684b7cf1e1a20ce3ff2cbfcceda36566d862d6024fa23684955d10ef6d51ab1'
+      HELM_UNITTEST_IMAGE: 'helmunittest/helm-unittest:3.21.0-1.0.3@sha256:6efb6b73ebaffeb7292998a1754077dc5e2a1bf77998aae2e019bc607836c9fd'
     cmds:
       # Run as the current user, so the plugin can write to the checkout.
       - docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "{{ .ROOT_DIR }}/install/charts:/apps" {{ .HELM_UNITTEST_IMAGE }} oasf
