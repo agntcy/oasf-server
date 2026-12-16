@@ -58,7 +58,7 @@ defmodule Schema.MixProject do
   # Type `mix help deps` for examples and options.
   defp deps do
     [
-      {:phoenix, "~> 1.7.0"},
+      {:phoenix, "~> 1.8.0"},
       {:phoenix_view, "~> 2.0"},
       {:phoenix_html, "~> 4.0"},
       {:phoenix_live_reload, "~> 1.5", only: :dev},
@@ -66,7 +66,7 @@ defmodule Schema.MixProject do
       {:plug_cowboy, "~> 2.9"},
       {:elixir_uuid, "~> 1.6", hex: :uuid_utils},
       {:phoenix_swagger, "~> 0.8.5"},
-      {:logger_file_backend, "~> 0.0.13"},
+      {:logger_file_backend, "~> 0.1.0"},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
       {:sobelow, "~> 0.13", only: [:dev, :test], runtime: false},
       {:stream_data, "~> 1.4", only: [:dev, :test]},

@@ -275,7 +275,16 @@ tasks:
       - |
         set -eu
         for schema in $(jq -r '.versions[].schema' '{{ .SCHEMA_VERSIONS_FILE }}'); do
-          {{ .KUBECTL_BIN }} rollout status "deployment/oasf-$(echo "$schema" | tr . -)" --timeout=300s
+          deployment="deployment/oasf-$(echo "$schema" | tr . -)"
+          if ! {{ .KUBECTL_BIN }} rollout status "$deployment" --timeout=300s; then
+            {{ .KUBECTL_BIN }} describe "$deployment"
+            {{ .KUBECTL_BIN }} get pods -o wide
+            # Only the server container: the one-shot schema init container has no
+            # previous instance, and kubectl stops at the first container it cannot read.
+            {{ .KUBECTL_BIN }} logs "$deployment" -c oasf --previous --tail=100 || true
+            {{ .KUBECTL_BIN }} logs "$deployment" --all-containers --tail=100 || true
+            exit 1
+          fi
         done
       - cmd: |
           KUBECTL='{{ .KUBECTL_BIN }}' {{ .ROOT_DIR }}/scripts/e2e-check.sh http://localhost:8080 \
@@ -311,12 +320,17 @@ tasks:
       - cmd: |
           set -eu
           echo "Starting {{ .IMAGE }} with {{ .SCHEMA_DIR }} mounted..."
-          container=$(docker run --detach --rm -p {{ .PORT }}:8080 \
+          # No --rm, so a crashed server's logs survive; the trap removes it.
+          container=$(docker run --detach -p {{ .PORT }}:8080 \
             -v "{{ .SCHEMA_DIR }}:/app/schema:ro" {{ .IMAGE }})
           trap 'docker rm --force "$container" > /dev/null' EXIT
           expected=$(sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "{{ .SCHEMA_DIR }}/version.json")
-          version=$(curl --retry 20 --retry-delay 2 --retry-all-errors --fail --silent \
-            http://localhost:{{ .PORT }}/api/version)
+          if ! version=$(curl --retry 20 --retry-delay 2 --retry-all-errors --fail --silent \
+            http://localhost:{{ .PORT }}/api/version); then
+            echo "Error: the server did not answer on /api/version"
+            docker logs "$container" 2>&1 | tail -n 100
+            exit 1
+          fi
           if ! echo "$version" | grep -q "\"$expected\""; then
             echo "Error: expected schema version $expected, got: $version"
             docker logs "$container"
@@ -340,11 +354,14 @@ tasks:
     cmds:
       - cmd: |
           set -eu
-          container=$(docker run --detach --rm -p {{ .PORT }}:8080 \
+          # No --rm: a server that crashes on startup must leave its logs behind.
+          # The trap removes the container.
+          container=$(docker run --detach -p {{ .PORT }}:8080 \
             -v "{{ .SCHEMA_CACHE_DIR }}/{{ .REF }}:/app/schema:ro" {{ .IMAGE }})
           trap 'docker rm --force "$container" > /dev/null' EXIT
           if ! {{ .ROOT_DIR }}/scripts/smoke-test.sh http://localhost:{{ .PORT }} {{ .SCHEMA }}; then
-            docker logs "$container" | tail -n 50
+            docker inspect "$container" | jq '.[0].State'
+            docker logs "$container" 2>&1 | tail -n 100
             exit 1
           fi
 
