@@ -35,7 +35,7 @@ vars:
   KIND_VERSION: '0.33.0'
   KIND_BIN: '{{ .BIN_DIR }}/kind-{{.KIND_VERSION}}'
   # renovate: datasource=npm depName=renovate
-  RENOVATE_VERSION: '44.252.7'
+  RENOVATE_VERSION: '44.264.1'
 
 ## Set refresh interval for observable tasks like hot-reload
 interval: 500ms
