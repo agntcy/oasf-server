@@ -10,6 +10,7 @@ Releases up to `v1.x` shipped the server bundled with a schema from [agntcy/oasf
 
 ### Added
 
+- Schema `1.2.0` is supported and is the default, from the `ghcr.io/agntcy/oasf-schema:1.2.0` image. CI tests the server against it ([#45](https://github.com/agntcy/oasf-server/pull/45)).
 - `URL_SCHEME` sets the scheme of the server's public URL, for example `https` behind a TLS-terminating ingress. `URL_PORT` then defaults to `443` ([#10](https://github.com/agntcy/oasf-server/pull/10)).
 
 ### Changed
