@@ -7,9 +7,9 @@ description: Deploys the OASF server with one instance per schema version, each 
 type: application
 
 # Chart version, released with helm/vX.Y.Z tags.
-version: 2.0.0
+version: 2.1.0
 
 # Default oasf-server image tag, used when image.tag is not set.
-appVersion: "v2.0.0"
+appVersion: "v2.1.0"
 
 dependencies: []
