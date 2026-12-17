@@ -8,6 +8,10 @@ Releases up to `v1.x` shipped the server bundled with a schema from [agntcy/oasf
 
 ## Unreleased
 
+## [v2.1.0](https://github.com/agntcy/oasf-server/releases/tag/v2.1.0) and [helm/v2.1.0](https://github.com/agntcy/oasf-server/releases/tag/helm/v2.1.0) - 2026-12-17
+
+Supported schema versions: `1.2.0` (default), `1.1.0`, `1.0.0` and `0.8.0`, from the `ghcr.io/agntcy/oasf-schema` images of the same tags. See [schema-versions.json](./schema-versions.json).
+
 ### Added
 
 - Schema `1.2.0` is supported and is the default, from the `ghcr.io/agntcy/oasf-schema:1.2.0` image. CI tests the server against it ([#45](https://github.com/agntcy/oasf-server/pull/45)).
@@ -29,6 +33,7 @@ Releases up to `v1.x` shipped the server bundled with a schema from [agntcy/oasf
 
 - The image is built on Alpine `3.23.8`, which ships OpenSSL `3.5.9-r1` with fixes for CVE-2026-95691, CVE-2026-95692, CVE-2026-107496, CVE-2026-88822 and CVE-2026-88823 ([#18](https://github.com/agntcy/oasf-server/pull/18)).
 - The HTML pages send a `Content-Security-Policy` header ([#18](https://github.com/agntcy/oasf-server/pull/18)).
+- Phoenix is updated from `1.7.24` to `1.8.19`, with fixes for CVE-2026-128361, CVE-2026-129344 and CVE-2026-121807 ([#21](https://github.com/agntcy/oasf-server/pull/21), [#38](https://github.com/agntcy/oasf-server/pull/38)).
 
 ## [v2.0.0](https://github.com/agntcy/oasf-server/releases/tag/v2.0.0) and [helm/v2.0.0](https://github.com/agntcy/oasf-server/releases/tag/helm/v2.0.0) - 2026-10-22
 

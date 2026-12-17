@@ -34,7 +34,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/agntcy/oasf-server:v2.0.0
+          value: ghcr.io/agntcy/oasf-server:v2.1.0
       - contains:
           path: spec.template.spec.containers[0].env
           content: {name: SCHEMA_PATH, value: /1.0.0}
@@ -68,7 +68,7 @@ tests:
     asserts:
       - equal:
           path: spec.template.spec.containers[0].image
-          value: ghcr.io/agntcy/oasf-server:v2.0.0@sha256:1111111111111111111111111111111111111111111111111111111111111111
+          value: ghcr.io/agntcy/oasf-server:v2.1.0@sha256:1111111111111111111111111111111111111111111111111111111111111111
       - equal:
           path: spec.template.spec.initContainers[0].image
           value: ghcr.io/agntcy/oasf-schema:1.0.0@sha256:2222222222222222222222222222222222222222222222222222222222222222

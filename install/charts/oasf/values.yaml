@@ -14,7 +14,7 @@ image:
   # The oasf-server release this chart deploys. Keep it equal to appVersion
   # in Chart.yaml (task lint checks it). Set it to upgrade the server without
   # a new chart release.
-  tag: v2.0.0
+  tag: v2.1.0
   # Optional digest to pin the image, e.g. sha256:...
   digest: ""
   pullPolicy: IfNotPresent
