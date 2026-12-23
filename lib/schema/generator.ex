@@ -715,11 +715,17 @@ defmodule Schema.Generator do
     "sha256:" <> hash
   end
 
+  # Generates a sample value for a schema field of type sha1/md5; nothing is
+  # authenticated or stored with it. The output must have that digest format.
+  # sobelow_skip ["Crypto.WeakHash"]
   def sha1() do
     hash = :crypto.hash(:sha, Schema.Generator.word()) |> Base.encode16()
     "sha1:" <> hash
   end
 
+  # Generates a sample value for a schema field of type sha1/md5; nothing is
+  # authenticated or stored with it. The output must have that digest format.
+  # sobelow_skip ["Crypto.WeakHash"]
   def md5() do
     hash = :crypto.hash(:md5, Schema.Generator.word()) |> Base.encode16()
     "md5:" <> hash
