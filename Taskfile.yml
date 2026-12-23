@@ -29,7 +29,7 @@ vars:
   HELM_VERSION: '3.22.2'
   HELM_BIN: '{{ .BIN_DIR }}/helm-{{.HELM_VERSION}}'
   # renovate: datasource=github-releases depName=kubernetes/kubernetes extractVersion=^v(?<version>.+)$
-  KUBECTL_VERSION: '1.35.8'
+  KUBECTL_VERSION: '1.38.0'
   KUBECTL_BIN: '{{ .BIN_DIR }}/kubectl-{{.KUBECTL_VERSION}}'
   # renovate: datasource=github-releases depName=kubernetes-sigs/kind extractVersion=^v(?<version>.+)$
   KIND_VERSION: '0.33.0'
@@ -88,7 +88,7 @@ tasks:
       KIND_CREATE_OPTS: '{{ .KIND_CREATE_OPTS | default "" }}'
       KIND_CONFIG_PATH: '/tmp/{{.KIND_CLUSTER_NAME}}'
       # renovate: datasource=docker depName=kindest/node
-      KIND_NODE_IMAGE: '{{ .KIND_NODE_IMAGE | default "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0" }}'
+      KIND_NODE_IMAGE: '{{ .KIND_NODE_IMAGE | default "kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5" }}'
       # Deployment args
       HELM_NAMESPACE: '{{ .HELM_NAMESPACE | default "default" }}'
       HELM_CHART_PATH: '{{ .ROOT_DIR }}/install/charts/oasf'
