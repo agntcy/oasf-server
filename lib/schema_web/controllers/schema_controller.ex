@@ -1558,6 +1558,9 @@ defmodule SchemaWeb.SchemaController do
     end
   end
 
+  # Responds with Jason-encoded JSON under content-type application/json, so
+  # the body is never interpreted as HTML.
+  # sobelow_skip ["XSS.SendResp"]
   defp send_json_resp(conn, status, data) do
     conn
     |> put_resp_content_type("application/json")
@@ -1567,6 +1570,9 @@ defmodule SchemaWeb.SchemaController do
     |> send_resp(status, Jason.encode!(data))
   end
 
+  # Responds with Jason-encoded JSON under content-type application/json, so
+  # the body is never interpreted as HTML.
+  # sobelow_skip ["XSS.SendResp"]
   defp send_json_resp(conn, data) do
     conn
     |> put_resp_content_type("application/json")
