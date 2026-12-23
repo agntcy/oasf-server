@@ -715,11 +715,17 @@ defmodule Schema.Generator do
     "sha256:" <> hash
   end
 
+  # Generates a sample value for a schema field of type sha1/md5; nothing is
+  # authenticated or stored with it. The output must have that digest format.
+  # sobelow_skip ["Crypto.WeakHash"]
   def sha1() do
     hash = :crypto.hash(:sha, Schema.Generator.word()) |> Base.encode16()
     "sha1:" <> hash
   end
 
+  # Generates a sample value for a schema field of type sha1/md5; nothing is
+  # authenticated or stored with it. The output must have that digest format.
+  # sobelow_skip ["Crypto.WeakHash"]
   def md5() do
     hash = :crypto.hash(:md5, Schema.Generator.word()) |> Base.encode16()
     "md5:" <> hash
@@ -908,8 +914,9 @@ defmodule Schema.Generator do
   end
 
   # Path is built from Application.app_dir/2 or the schema home plus module
-  # constants. No request input reaches it.
-  # sobelow_skip ["Traversal.FileModule"]
+  # constants. No request input reaches it. The decoded keys come from that
+  # bundled file, not from a request.
+  # sobelow_skip ["Traversal.FileModule", "DOS.DecodeAtoms"]
   defp read_countries(filename) do
     list = File.read!(filename) |> Jason.decode!(keys: :atoms)
 

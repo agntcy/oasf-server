@@ -2159,7 +2159,9 @@ defmodule Schema.Validator do
   # Key is a schema name: from the loaded schema, a literal whitelist, or a
   # name that already resolved to a schema entity. Request-supplied names go
   # through Utils.to_existing_uid/1 instead, which never creates atoms.
-  # sobelow_skip ["DOS.StringToAtom"]
+  # The pattern is the regex from the loaded schema dictionary, never from the
+  # request; only the value being checked is request input.
+  # sobelow_skip ["DOS.StringToAtom", "DOS.Regex"]
   defp validate_string_regex(
          response,
          value,
