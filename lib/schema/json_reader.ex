@@ -255,8 +255,9 @@ defmodule Schema.JsonReader do
   end
 
   # Path is built from Application.app_dir/2 or the schema home plus module
-  # constants. No request input reaches it.
-  # sobelow_skip ["Traversal.FileModule"]
+  # constants. No request input reaches it. The decoded keys come from the
+  # schema files on disk, not from a request.
+  # sobelow_skip ["Traversal.FileModule", "DOS.DecodeAtoms"]
   defp read_json_file(file) do
     case File.read(file) do
       {:ok, data} ->

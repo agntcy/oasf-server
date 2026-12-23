@@ -914,8 +914,9 @@ defmodule Schema.Generator do
   end
 
   # Path is built from Application.app_dir/2 or the schema home plus module
-  # constants. No request input reaches it.
-  # sobelow_skip ["Traversal.FileModule"]
+  # constants. No request input reaches it. The decoded keys come from that
+  # bundled file, not from a request.
+  # sobelow_skip ["Traversal.FileModule", "DOS.DecodeAtoms"]
   defp read_countries(filename) do
     list = File.read!(filename) |> Jason.decode!(keys: :atoms)
 
